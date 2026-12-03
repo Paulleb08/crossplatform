@@ -60,11 +60,11 @@ class App:
         ttk.Label(top, text=f"  v{__version__} · programmes Windows sur Mac").pack(side="left")
         bar = ttk.Frame(self.root)
         bar.pack(fill="x", padx=12)
-        self.prereq_label = ttk.Label(bar, textvariable=self.prereq)
+        self.prereq_label = ttk.Label(bar, textvariable=self.prereq, wraplength=560, font=("Helvetica", 13, "bold"))
         self.prereq_label.pack(side="left")
         ttk.Button(bar, text="Vérifier à nouveau", command=self.check_prereqs).pack(side="right")
         self.install_btn = ttk.Button(bar, text="Installer les prérequis…", command=self.install_prereqs)
-        self.install_btn.pack(side="right", padx=6)
+        self.prereq_progress = ttk.Progressbar(bar, mode="determinate", length=140, maximum=prereqs.TOTAL_STEPS)
         ttk.Label(self.root, text=STEPS, foreground="#7a1f3d").pack(fill="x", **pad)
 
         body = ttk.PanedWindow(self.root, orient="horizontal")
@@ -77,7 +77,8 @@ class App:
         self.listbox.bind("<<ListboxSelect>>", lambda _e: self.show_selected())
         row = ttk.Frame(left)
         row.pack(fill="x")
-        ttk.Button(row, text="Nouvelle…", command=self.new_bottle).pack(side="left")
+        self.new_btn = ttk.Button(row, text="Nouvelle…", command=self.new_bottle)
+        self.new_btn.pack(side="left")
         self.delete_btn = ttk.Button(row, text="Supprimer…", command=self.delete_bottle)
         self.delete_btn.pack(side="right")
 
@@ -211,16 +212,35 @@ class App:
             self._recheck = None
         found = prereqs.status()
         missing = [n for n, p in found.items() if p is None]
-        if missing:
-            self.prereq.set(f"✗ Manquant : {', '.join(missing)}. Cliquez sur « Installer les prérequis… » "
-                            "(vérification automatique toutes les 5 s).")
-            self.prereq_label.configure(foreground="#b3261e")
-            self.install_btn.pack(side="right", padx=6)
-            self._recheck = self.root.after(5000, self.check_prereqs)  # détecte la fin de l'installation sans clic
+        st = prereqs.install_state() if missing else None
+        self.install_btn.pack_forget()
+        self.prereq_progress.pack_forget()
+        if not missing:
+            self.prereq.set(f"✓ Prérequis installés. Wine : {found['wine']}")
+            color = "#1f7a4d"
+        elif st and st.status == "running":
+            self.prereq.set(f"⏳ Installation en cours, étape {st.step}/{st.total} : {st.label}. "
+                            "Ne fermez pas le Terminal ; Cellier se met à jour tout seul.")
+            color = "#8a5a00"
+            self.prereq_progress.configure(value=st.step)
+            self.prereq_progress.pack(side="right", padx=6)
         else:
-            self.prereq.set(f"✓ Wine prêt : {found['wine']}")
-            self.prereq_label.configure(foreground="#1f7a4d")
-            self.install_btn.pack_forget()
+            if st and st.status == "failed":
+                msg = f"✗ L'installation a échoué ({st.label}). Lisez le message dans le Terminal, puis relancez."
+            elif st and st.status == "interrupted":
+                msg = f"✗ Installation interrompue à l'étape « {st.label} » (Terminal fermé ?). Relancez-la."
+            elif st and st.status == "done":
+                msg = f"✗ Installation terminée, mais introuvable : {', '.join(missing)}. Relancez l'installation."
+            else:
+                msg = f"✗ À installer : {', '.join(missing)}. Cliquez sur « Installer les prérequis… »."
+            self.prereq.set(msg)
+            color = "#b3261e"
+            self.install_btn.configure(text="Relancer l'installation…" if st else "Installer les prérequis…")
+            self.install_btn.pack(side="right", padx=6)
+        self.prereq_label.configure(foreground=color)
+        self.new_btn.configure(state="disabled" if missing else "normal")  # rien ne marche sans Wine
+        if missing:
+            self._recheck = self.root.after(3000, self.check_prereqs)  # suit l'installation sans clic
 
     # --- actions ------------------------------------------------------
     def install_prereqs(self) -> None:
@@ -231,6 +251,7 @@ class App:
                 parent=self.root):
             return
         subprocess.run(["open", "-a", "Terminal", str(prereqs.write_script())], check=False)
+        self.root.after(1500, self.check_prereqs)
 
     def new_bottle(self) -> None:
         name = simpledialog.askstring("Nouvelle bouteille", "Nom de la bouteille (ex. MesJeux) :", parent=self.root)
