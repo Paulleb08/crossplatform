@@ -81,7 +81,8 @@ footer { font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--lin
     <ol class="steps" style="--start:0">
       <li class="step" data-id="d1">
         <div class="step-title"><h3>Ouvrir Cellier.dmg et glisser Cellier dans Applications</h3><span class="chip ok">Disponible</span></div>
-        <p>Python est inclus dans l'app, il n'y a rien d'autre à installer pour Cellier lui-même. L'app n'est pas signée : au premier lancement, faites <strong>clic droit → Ouvrir</strong>, puis confirmez.</p>
+        <p>Python est inclus dans l'app, il n'y a rien d'autre à installer pour Cellier lui-même. L'app n'est pas notarisée par Apple : au premier lancement, macOS affiche « Élément Cellier non ouvert ». Cliquez sur <strong>Terminé</strong> (pas « Corbeille »), puis <strong>Réglages Système → Confidentialité et sécurité → Ouvrir quand même</strong>. Ou, en une commande :</p>
+        <div class="term">xattr -dr com.apple.quarantine /Applications/Cellier.app</div>
       </li>
       <li class="step" data-id="d2">
         <div class="step-title"><h3>Cliquer sur « Installer les prérequis… »</h3><span class="chip ok">Disponible</span></div>

@@ -91,3 +91,4 @@ Une ligne par leçon : l'erreur, puis la règle.
 - Un ` : ` dans une valeur YAML non quotée invalide tout le workflow (0 job lancé). Mettre les valeurs entre guillemets et valider avec `python3 -c "import yaml; yaml.safe_load(open(F))"` avant de pousser.
 - macOS : `/var` est un lien vers `/private/var`. Dans les tests, toujours `.resolve()` les dossiers temporaires avant de comparer des chemins. La CI macOS l'a trouvé, pas Linux.
 - Homebrew a retiré `brew install --cask --no-quarantine`. Utiliser `--cask`, puis `xattr -dr com.apple.quarantine` sur l'app. Vérifier toute commande tierce dans une CI réelle avant de la documenter.
+- macOS 15+ : « clic droit → Ouvrir » ne contourne plus Gatekeeper pour une app non notarisée. Documenter Réglages → Confidentialité et sécurité → « Ouvrir quand même », ou `xattr -dr com.apple.quarantine`.

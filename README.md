@@ -2,7 +2,7 @@
 
 Lancez vos logiciels et jeux Windows 64-bit sur un Mac Apple Silicon, avec uniquement des outils gratuits et open source.
 
-- **Installer** : téléchargez `Cellier.dmg` (artefact « Cellier-dmg » de la CI macOS, ou la release), glissez Cellier dans Applications, puis clic droit → Ouvrir au premier lancement.
+- **Installer** : téléchargez `Cellier.dmg` (artefact « Cellier-dmg » de la CI macOS, ou la release), glissez Cellier dans Applications, puis au premier lancement : Réglages Système → Confidentialité et sécurité → « Ouvrir quand même ». Ou bien `xattr -dr com.apple.quarantine /Applications/Cellier.app`. L'app n'est pas notarisée : il faudrait un compte Apple Developer payant.
 - Guide pas à pas pour lancer un `.exe` : [`docs/guide.html`](docs/guide.html)
 - Avancement : [`ROADMAP.md`](ROADMAP.md) · Règles de contribution : [`CLAUDE.md`](CLAUDE.md)
 
