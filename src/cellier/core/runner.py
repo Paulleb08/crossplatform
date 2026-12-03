@@ -64,6 +64,12 @@ def launch(b: Bottle, target: str, args: Sequence[str] = ()) -> int:
             except subprocess.TimeoutExpired:
                 proc.kill()
             code = 130
+    # Wine écrit ses erreurs (« 0024:err:module:… ») dans le journal : on les remonte à l'utilisateur.
+    errors = [l.strip() for l in log_path.read_text(errors="replace").splitlines() if ":err:" in l]
+    for line in errors[-8:]:
+        log.warning("Wine : %s", line)
     if code:
         log.warning("Terminé avec le code %d. Détails : %s", code, log_path)
+    elif errors:
+        log.warning("Code 0 mais Wine a signalé %d erreur(s). Détails : %s", len(errors), log_path)
     return code

@@ -11,7 +11,7 @@ FAKE_WINE = r"""#!/bin/sh
   echo "CALL|$WINEPREFIX|$WINEARCH|$WINEMSYNC|$WINEESYNC|$WINEDLLOVERRIDES|$(pwd)"
   for a in "$@"; do echo "ARG:$a"; done
 } >> "$CELLIER_HOME/calls.log"
-if [ -e "$CELLIER_HOME/fail" ]; then echo "boom stderr" >&2; exit 3; fi
+if [ -e "$CELLIER_HOME/fail" ]; then echo "0024:err:module:boom stderr" >&2; exit 3; fi
 if [ "$1" = wineboot ]; then
   s="$WINEPREFIX/drive_c/windows/system32"; mkdir -p "$s"
   for d in d3d11 dxgi; do echo builtin > "$s/$d.dll"; done

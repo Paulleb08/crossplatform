@@ -30,7 +30,9 @@ class RunnerTest(FakeWineCase):
         exe = self.games / "a.exe"
         exe.write_bytes(b"MZ")
         self.fail_next()
-        self.assertEqual(runner.launch(self.b, str(exe)), 3)
+        with self.assertLogs("cellier.core.runner", "WARNING") as cm:
+            self.assertEqual(runner.launch(self.b, str(exe)), 3)
+        self.assertIn("Wine : 0024:err:module:boom stderr", "\n".join(cm.output))
         log = next((paths.logs_dir() / "Jeux").glob("*.log")).read_text()
         self.assertIn("boom stderr", log)
 
