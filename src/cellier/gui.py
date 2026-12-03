@@ -49,6 +49,8 @@ class App:
         logging.getLogger("cellier").addHandler(_ToGui(self))
         self.refresh()
         self.check_prereqs()
+        # macOS : fichier glissé sur l'icône (Dock/Finder) ou « Ouvrir avec Cellier », même app fermée.
+        root.createcommand("::tk::mac::OpenDocument", self.open_documents)
         root.after(100, self._drain)
 
     # --- construction -------------------------------------------------
@@ -107,6 +109,8 @@ class App:
             b = ttk.Button(acts, text=text, command=cmd)
             b.pack(fill="x", pady=2)
             self.controls.append(b)
+        ttk.Label(acts, text="Astuce : glissez un .exe, .msi ou .iso sur l'icône Cellier du Dock pour le lancer.",
+                  foreground="#7a1f3d", wraplength=480).pack(anchor="w", pady=(6, 0))
 
         bottom = ttk.Frame(self.root)
         bottom.pack(fill="both", padx=12, pady=(6, 0))
@@ -289,15 +293,29 @@ class App:
             self.task("Application des réglages…", lambda: graphics.configure(b, gfx, sync))
 
     def launch(self) -> None:
-        b = self.selected()
-        if not b:
-            return
         path = filedialog.askopenfilename(
             parent=self.root, title="Programme Windows à lancer",
             filetypes=[("Programmes Windows", "*.exe *.msi *.iso"), ("Tous les fichiers", "*")])
         if path:
-            self.task(f"{Path(path).name} tourne dans « {b.name} »…", lambda: runner.launch(b, path),
-                      lambda code: log.info("Programme terminé (code %s).", code), exclusive=False)
+            self.launch_path(path)
+
+    def open_documents(self, *files: str) -> None:
+        self.root.deiconify()
+        self.root.lift()
+        for f in files:
+            self.launch_path(f)
+
+    def launch_path(self, path: str) -> None:
+        if not self.bottles:
+            self.refresh()
+        b = self.selected() or (self.bottles[0] if self.bottles else None)
+        if b is None:
+            messagebox.showinfo("Aucune bouteille", f"Pour lancer {Path(path).name}, créez d'abord une bouteille "
+                                "avec « Nouvelle… », puis glissez à nouveau le fichier.", parent=self.root)
+            return
+        log.info("▶ %s dans « %s »", Path(path).name, b.name)
+        self.task(f"{Path(path).name} tourne dans « {b.name} »…", lambda: runner.launch(b, path),
+                  lambda code: log.info("Programme terminé (code %s).", code), exclusive=False)
 
     def make_shortcut(self) -> None:
         b = self.selected()

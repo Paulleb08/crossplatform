@@ -56,6 +56,10 @@ jobs:
           pip install pyinstaller==6.11.1
           pyinstaller --noconfirm --windowed --name Cellier \
             --osx-bundle-identifier org.cellier.app --paths src packaging/cellier_app.py
+          python packaging/doc_types.py dist/Cellier.app/Contents/Info.plist
+          plutil -lint dist/Cellier.app/Contents/Info.plist
+          codesign --force --deep --sign - dist/Cellier.app   # Info.plist modifié : re-signature ad hoc obligatoire
+          codesign --verify --deep dist/Cellier.app
           dist/Cellier.app/Contents/MacOS/Cellier --version
           CELLIER_HOME="$RUNNER_TEMP/app" dist/Cellier.app/Contents/MacOS/Cellier list
 
