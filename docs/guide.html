@@ -142,10 +142,12 @@ brew install winetricks</div>
       <li class="step" data-id="s5b">
         <div class="step-title"><h3>Installer Cellier</h3><span class="chip ok">Disponible</span></div>
         <p>Une seule fois. Cellier n'a besoin que du Python fourni avec macOS. Vérifiez ensuite que la commande répond.</p>
-        <div class="term">git clone -b claude/laughing-edison-cw7fyk https://github.com/paulleb08/crossplatform ~/cellier
-pip3 install --user ~/cellier
+        <div class="term">git clone -b claude/laughing-edison-cw7fyk https://github.com/paulleb08/crossplatform ~/cellier || git -C ~/cellier pull
+python3 -m pip install --user ~/cellier
+echo "export PATH=\"$(python3 -m site --user-base)/bin:\$PATH\"" >> ~/.zprofile
+source ~/.zprofile
 cellier list</div>
-        <p class="note">Si <code>cellier</code> est introuvable, ajoutez <code>~/Library/Python/3.x/bin</code> à votre PATH. Vous pouvez aussi utiliser <code>python3 -m cellier</code> depuis le dossier <code>~/cellier/src</code>.</p>
+        <p class="note">La 3<sup>e</sup> ligne ajoute le dossier où pip installe <code>cellier</code> (par exemple <code>~/Library/Python/3.15/bin</code>) au PATH, sinon le Terminal répond « command not found ». La 1<sup>re</sup> met à jour une copie existante.</p>
       </li>
       <li class="step" data-id="s6">
         <div class="step-title"><h3>Créer une bouteille</h3><span class="chip ok">Disponible</span></div>

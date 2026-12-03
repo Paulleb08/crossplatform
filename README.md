@@ -10,7 +10,8 @@ Lancez vos logiciels et jeux Windows 64-bit sur un Mac Apple Silicon, avec uniqu
 
 ```bash
 git clone https://github.com/paulleb08/crossplatform && cd crossplatform
-pip3 install --user .            # installe la commande `cellier` (aucune dépendance)
+python3 -m pip install --user .  # installe la commande `cellier` (aucune dépendance)
+echo "export PATH=\"$(python3 -m site --user-base)/bin:\$PATH\"" >> ~/.zprofile && source ~/.zprofile
 cellier create MesJeux           # Windows 10 64-bit + vcrun2022, corefonts, d3dcompiler_47
 cellier run MesJeux ~/Downloads/setup.exe     # .exe, .msi ou .iso
 cellier shortcut MesJeux "C:\Games\Jeu\jeu.exe" --name "Mon Jeu"
