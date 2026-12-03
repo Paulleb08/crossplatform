@@ -24,7 +24,7 @@ etape 2 "Homebrew"
 if ! command -v brew >/dev/null && [ ! -x /opt/homebrew/bin/brew ]; then
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 fi
-[ -x /opt/homebrew/bin/brew ] && eval "$(/opt/homebrew/bin/brew shellenv)"
+command -v brew >/dev/null || eval "$(/opt/homebrew/bin/brew shellenv)"  # brew déjà dans le PATH : ne pas le remplacer
 etape 3 "Wine + D3DMetal (environ 1 Go)"
 brew install --cask gcenx/wine/game-porting-toolkit
 # Homebrew a retiré --no-quarantine : on lève la quarantaine Gatekeeper sur l'app Wine installée.
