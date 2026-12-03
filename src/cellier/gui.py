@@ -44,6 +44,7 @@ class App:
         self.title = tk.StringVar()
         self.prereq = tk.StringVar()
         self.status = tk.StringVar(value="Prêt.")
+        self._recheck: str | None = None
         self._build()
         logging.getLogger("cellier").addHandler(_ToGui(self))
         self.refresh()
@@ -205,12 +206,17 @@ class App:
         self.sync.set(b.sync)
 
     def check_prereqs(self) -> None:
+        if self._recheck:
+            self.root.after_cancel(self._recheck)
+            self._recheck = None
         found = prereqs.status()
         missing = [n for n, p in found.items() if p is None]
         if missing:
-            self.prereq.set(f"✗ Manquant : {', '.join(missing)}. Cliquez sur « Installer les prérequis… ».")
+            self.prereq.set(f"✗ Manquant : {', '.join(missing)}. Cliquez sur « Installer les prérequis… » "
+                            "(vérification automatique toutes les 5 s).")
             self.prereq_label.configure(foreground="#b3261e")
             self.install_btn.pack(side="right", padx=6)
+            self._recheck = self.root.after(5000, self.check_prereqs)  # détecte la fin de l'installation sans clic
         else:
             self.prereq.set(f"✓ Wine prêt : {found['wine']}")
             self.prereq_label.configure(foreground="#1f7a4d")
