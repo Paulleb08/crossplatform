@@ -92,3 +92,4 @@ Une ligne par leçon : l'erreur, puis la règle.
 - macOS : `/var` est un lien vers `/private/var`. Dans les tests, toujours `.resolve()` les dossiers temporaires avant de comparer des chemins. La CI macOS l'a trouvé, pas Linux.
 - Homebrew a retiré `brew install --cask --no-quarantine`. Utiliser `--cask`, puis `xattr -dr com.apple.quarantine` sur l'app. Vérifier toute commande tierce dans une CI réelle avant de la documenter.
 - macOS 15+ : « clic droit → Ouvrir » ne contourne plus Gatekeeper pour une app non notarisée. Documenter Réglages → Confidentialité et sécurité → « Ouvrir quand même », ou `xattr -dr com.apple.quarantine`.
+- GitHub retire les images macOS datées (`macos-14` refusée en 12/2026 : « configuration not supported », jobs annulés en 1 s sans étape). Utiliser `macos-latest` (arm64). Un run « cancelled » sans étape se diagnostique avec `gh api repos/O/R/check-runs/JOB/annotations`.
